@@ -11,3 +11,6 @@ videos/
 
 # запасная графика создаётся при сборке (tools/make_public_assets.py)
 assets/
+
+# Rust
+target/
