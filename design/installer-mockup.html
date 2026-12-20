@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mimi Wallpapers — maqueta del instalador</title>
+<style>
+  :root { --pink:#f78cc8; --pink-soft:#ffd1ea; --ink:#2a0f2a; --line:rgba(255,255,255,.14); --muted:#d9b3cc; }
+  * { box-sizing:border-box; margin:0; }
+  body { height:100vh; overflow:hidden; font:15px/1.5 "Segoe UI Variable","Segoe UI",system-ui,sans-serif; color:#fff; background:#1a0f1f; }
+  video { position:fixed; inset:0; width:100%; height:100%; object-fit:cover; }
+  .shade { position:fixed; inset:0; background:radial-gradient(circle at center,rgba(20,8,26,.55),rgba(20,8,26,.2)); }
+  main { position:fixed; inset:0; display:grid; place-items:center; padding:16px; }
+  .card { width:min(460px,100%); max-height:100%; overflow:auto; padding:28px; border-radius:24px; border:1px solid var(--line);
+          background:rgba(30,14,38,.78); backdrop-filter:blur(22px) saturate(1.3); box-shadow:0 30px 80px rgba(0,0,0,.45); }
+  header { display:flex; align-items:center; gap:12px; }
+  header img { width:48px; height:48px; border-radius:14px; object-fit:cover; }
+  h1 { font-size:22px; color:var(--pink-soft); letter-spacing:-.01em; }
+  h2 { font-size:18px; margin-bottom:6px; }
+  p, .muted { color:var(--muted); }
+  .steps { display:flex; gap:6px; margin:18px 0 20px; }
+  .steps i { flex:1; height:4px; border-radius:2px; background:var(--line); transition:background .3s; }
+  .steps i.on { background:var(--pink); }
+  section { display:none; }
+  section.on { display:block; animation:in .3s ease; }
+  @keyframes in { from { opacity:0; transform:translateY(8px); } }
+  button { font:inherit; font-weight:600; color:inherit; cursor:pointer; border:1px solid var(--line); border-radius:12px;
+           background:rgba(255,255,255,.06); padding:10px 18px; transition:.18s; }
+  button:hover { background:rgba(255,255,255,.14); }
+  button.primary { background:var(--pink); border-color:var(--pink); color:var(--ink); }
+  button:disabled { opacity:.4; cursor:default; }
+  :focus-visible { outline:2px solid var(--pink-soft); outline-offset:2px; }
+  .langs { display:grid; gap:10px; }
+  .langs button { padding:14px; }
+  .langs button:hover { border-color:var(--pink); }
+  .box { height:150px; overflow:auto; padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:rgba(0,0,0,.25); color:var(--muted); font-size:13px; }
+  a { color:#ffb3dc; }
+  label { display:flex; gap:10px; align-items:center; margin-top:12px; cursor:pointer; }
+  input[type=checkbox] { width:18px; height:18px; accent-color:var(--pink); }
+  input[type=text] { flex:1; min-width:0; font:inherit; color:#fff; padding:9px 12px; border-radius:12px; border:1px solid var(--line); background:rgba(0,0,0,.25); }
+  .row { display:flex; gap:8px; margin-top:8px; }
+  nav { display:flex; justify-content:space-between; margin-top:22px; }
+  .pct { font-size:44px; font-weight:800; color:var(--pink); }
+  .bar { height:10px; border-radius:5px; background:var(--line); overflow:hidden; margin:6px 0 10px; }
+  .bar div { height:100%; width:0; background:var(--pink); transition:width .2s linear; }
+  footer { margin-top:20px; font-size:11px; text-align:center; color:var(--muted); opacity:.7; }
+  nav button, #browse { display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+  .i { width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .sound { position:fixed; z-index:1; top:18px; right:18px; width:46px; height:46px; padding:0; border-radius:50%; background:rgba(30,14,38,.75); display:grid; place-items:center; }
+  .sound:hover { background:#2a0f2a; border-color:var(--pink); color:var(--pink-soft); }
+  .sound .off, .sound.muted .on { display:none; }
+  .sound.muted .off { display:block; }
+  @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
+</style>
+
+<svg hidden>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 15V3M7 10l5 5 5-5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+</svg>
+
+<video id="bg" src="media/kissme.mp4" loop playsinline></video>
+<div class="shade"></div>
+
+<button class="sound" id="sound" aria-label="Sonido">
+  <svg class="on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+  <svg class="off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4zM16 9l6 6M22 9l-6 6"/></svg>
+</button>
+
+<main>
+  <div class="card">
+    <header><img src="../mimi.png" alt=""><h1>Mimi Wallpapers</h1></header>
+    <div class="steps"><i></i><i></i><i></i><i></i><i></i></div>
+
+    <section>
+      <p style="margin-bottom:14px">Выберите язык · Choose your language · Elige tu idioma</p>
+      <div class="langs">
+        <button data-next>Español</button><button data-next>English</button><button data-next>Русский</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Condiciones de uso</h2>
+      <div class="box" tabindex="0">
+        <p>(Texto resumido para la maqueta; la app usará TERMS.md completo.)</p>
+        <p>Proyecto de fans gratuito. Mimi y las animaciones © Typh, usados con permiso. Los videos son solo para uso personal.</p>
+        <p>Software de terceros:
+          <a href="https://github.com/mpv-player/mpv/blob/master/Copyright" target="_blank">mpv</a> ·
+          <a href="https://github.com/yt-dlp/yt-dlp/blob/master/LICENSE" target="_blank">yt-dlp</a> ·
+          <a href="https://ffmpeg.org/legal.html" target="_blank">FFmpeg</a></p>
+      </div>
+      <label><input type="checkbox" id="accept">Acepto las condiciones</label>
+      <nav><button data-back><svg class="i" aria-hidden="true"><use href="#back"/></svg>Atrás</button><button class="primary" id="toOptions" data-next disabled>Siguiente<svg class="i" aria-hidden="true"><use href="#next"/></svg></button></nav>
+    </section>
+
+    <section>
+      <h2>Opciones</h2>
+      <div class="row"><input type="text" id="folder" value="%LOCALAPPDATA%\Programs\Mimi Wallpapers" aria-label="Carpeta"><button id="browse"><svg class="i" aria-hidden="true"><use href="#folder"/></svg>Examinar</button></div>
+      <input type="file" id="picker" webkitdirectory hidden>
+      <label><input type="checkbox" checked>Acceso directo en el escritorio</label>
+      <label><input type="checkbox" checked>Acceso en el menú Inicio</label>
+      <label><input type="checkbox" checked>Iniciar con Windows</label>
+      <label><input type="checkbox" checked>Instalar lo que falte (mpv, yt-dlp, FFmpeg)</label>
+      <nav><button data-back><svg class="i" aria-hidden="true"><use href="#back"/></svg>Atrás</button><button class="primary" id="install"><svg class="i" aria-hidden="true"><use href="#download"/></svg>Instalar</button></nav>
+    </section>
+
+    <section>
+      <h2>Instalando…</h2>
+      <div class="pct" id="pct">0 %</div>
+      <div class="bar"><div id="fill"></div></div>
+      <p id="status" aria-live="polite"></p>
+    </section>
+
+    <section>
+      <h2>¡Gracias por instalar! 💖</h2>
+      <p>Mimi ya está lista para tu escritorio. Si te gusta, apoya a <a href="https://www.youtube.com/@crispytyph" target="_blank">Typh</a> viendo sus animaciones.</p>
+      <label><input type="checkbox" checked>Abrir Mimi Wallpapers</label>
+      <nav><span></span><button class="primary" id="finish"><svg class="i" aria-hidden="true"><use href="#check"/></svg>Finalizar</button></nav>
+    </section>
+
+    <footer>© 2026 MimiFanStudio · Mimi &amp; animations © Typh<br>Rust edition by <a href="https://github.com/NightmareFox12" target="_blank">@NightmareFox12</a></footer>
+  </div>
+</main>
+
+<script>
+  const $ = (s) => document.querySelector(s);
+  const pages = [...document.querySelectorAll('section')];
+  const dots = [...document.querySelectorAll('.steps i')];
+  let page = 0, timer;
+  function go(n) {
+    page = n;
+    pages.forEach((p, i) => p.classList.toggle('on', i === n));
+    dots.forEach((d, i) => d.classList.toggle('on', i <= n));
+  }
+  document.querySelectorAll('[data-next]').forEach((b) => (b.onclick = () => go(page + 1)));
+  document.querySelectorAll('[data-back]').forEach((b) => (b.onclick = () => go(page - 1)));
+  $('#accept').onchange = (e) => ($('#toOptions').disabled = !e.target.checked);
+  // en el navegador solo se conoce el nombre de la carpeta; en Tauri el diálogo devuelve la ruta completa
+  const setFolder = (name) => ($('#folder').value = name + '\\Mimi Wallpapers');
+  $('#browse').onclick = async () => {
+    if (!window.showDirectoryPicker) return $('#picker').click();
+    try { setFolder((await showDirectoryPicker()).name); } catch {} // cancelado
+  };
+  $('#picker').onchange = (e) => e.target.files[0] && setFolder(e.target.files[0].webkitRelativePath.split('/')[0]);
+  $('#install').onclick = () => {
+    go(3);
+    let v = 0;
+    const msg = ['Copiando archivos…', 'Creando accesos directos…', 'Instalando mpv…', 'Terminando…'];
+    timer = setInterval(() => {
+      v += 1;
+      $('#pct').textContent = v + ' %';
+      $('#fill').style.width = v + '%';
+      $('#status').textContent = msg[Math.min(3, Math.floor(v / 25))];
+      if (v === 100) { clearInterval(timer); go(4); }
+    }, 40);
+  };
+  $('#finish').onclick = () => go(0);
+
+  // sonido: el navegador puede bloquear el audio hasta el primer clic
+  const video = $('#bg'), sound = $('#sound');
+  let chosen = false;
+  const sync = () => sound.classList.toggle('muted', video.muted);
+  video.volume = 0.25;
+  video.play().catch(() => { video.muted = true; video.play(); }).finally(sync);
+  video.onvolumechange = sync;
+  sound.onclick = () => { chosen = true; video.muted = !video.muted; };
+  addEventListener('click', (e) => {
+    if (!chosen && video.muted && !sound.contains(e.target)) video.muted = false;
+  });
+  go(0);
+</script>
+</html>
