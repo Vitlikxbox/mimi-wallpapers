@@ -1,0 +1,6 @@
+node_modules/
+dist/
+public/media/
+public/mimi.png
+src-tauri/target/
+src-tauri/gen/
