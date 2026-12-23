@@ -26,6 +26,7 @@ export interface AppState {
   items: Video[];
   config: Config;
   mpv_ok: boolean;
+  tools_ok: boolean;
   engine_ok: boolean;
   sandboxed: boolean;
 }

@@ -20,7 +20,9 @@ pub fn data_dir() -> PathBuf {
     if let Some(dir) = std::env::var_os("MIMI_DATA_DIR") {
         return PathBuf::from(dir);
     }
-    std::env::var_os("LOCALAPPDATA").map_or_else(app_dir, PathBuf::from).join("MimiWallpapers")
+    std::env::var_os("LOCALAPPDATA")
+        .map_or_else(app_dir, PathBuf::from)
+        .join("MimiWallpapers")
 }
 
 pub fn video_dir() -> PathBuf {
@@ -32,20 +34,29 @@ pub fn config_path() -> PathBuf {
 }
 
 pub fn app_dir() -> PathBuf {
-    std::env::current_exe().ok().and_then(|p| p.parent().map(Path::to_path_buf)).unwrap_or_default()
+    std::env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(Path::to_path_buf))
+        .unwrap_or_default()
 }
 
 /// Файл рядом с программой, а при разработке — в корне репозитория.
 pub fn resource(name: &str) -> Option<PathBuf> {
     let dev_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
-    [app_dir(), app_dir().join("resources"), dev_root].into_iter().map(|d| d.join(name)).find(|p| p.exists())
+    [app_dir(), app_dir().join("resources"), dev_root]
+        .into_iter()
+        .map(|d| d.join(name))
+        .find(|p| p.exists())
 }
 
 /// yt-dlp / ffmpeg / ffprobe / mpv: из папки программы, из папки winget или из PATH.
 pub fn tool(name: &str) -> PathBuf {
     // Только для тестов (с MIMI_DATA_DIR): подмена утилиты скриптом-заглушкой, например MIMI_TOOL_YT_DLP
     if sandboxed() {
-        if let Some(p) = std::env::var_os(format!("MIMI_TOOL_{}", name.to_uppercase().replace('-', "_"))) {
+        if let Some(p) = std::env::var_os(format!(
+            "MIMI_TOOL_{}",
+            name.to_uppercase().replace('-', "_")
+        )) {
             return PathBuf::from(p);
         }
     }
@@ -54,12 +65,16 @@ pub fn tool(name: &str) -> PathBuf {
     if let Some(local) = std::env::var_os("LOCALAPPDATA") {
         dirs.push(PathBuf::from(local).join(r"Microsoft\WinGet\Links"));
     }
-    let program_files = std::env::var_os("ProgramFiles").unwrap_or_else(|| r"C:\Program Files".into());
+    let program_files =
+        std::env::var_os("ProgramFiles").unwrap_or_else(|| r"C:\Program Files".into());
     dirs.push(PathBuf::from(program_files).join("MPV Player"));
     if let Some(path) = std::env::var_os("PATH") {
         dirs.extend(std::env::split_paths(&path));
     }
-    dirs.into_iter().map(|d| d.join(&exe)).find(|p| p.is_file()).unwrap_or_else(|| name.into())
+    dirs.into_iter()
+        .map(|d| d.join(&exe))
+        .find(|p| p.is_file())
+        .unwrap_or_else(|| name.into())
 }
 
 pub fn tool_found(name: &str) -> bool {
@@ -73,7 +88,10 @@ pub fn hidden(program: impl AsRef<std::ffi::OsStr>) -> Command {
 }
 
 pub fn video_path(id: &str) -> Option<PathBuf> {
-    ["mkv", "webm", "mp4"].iter().map(|ext| video_dir().join(format!("{id}.{ext}"))).find(|p| p.exists())
+    ["mkv", "webm", "mp4"]
+        .iter()
+        .map(|ext| video_dir().join(format!("{id}.{ext}")))
+        .find(|p| p.exists())
 }
 
 pub fn preview_path(id: &str) -> PathBuf {
@@ -83,8 +101,7 @@ pub fn preview_path(id: &str) -> PathBuf {
 pub type Config = Map<String, Value>;
 
 pub fn defaults() -> Config {
-    let Value::Object(map) =
-        json!({ "sound": false, "volume": 60, "current": null, "extra": [], "autostart": true, "lang": "es", "audio_everywhere": false })
+    let Value::Object(map) = json!({ "sound": false, "volume": 60, "current": null, "extra": [], "autostart": true, "lang": "es", "audio_everywhere": false })
     else {
         unreachable!()
     };
@@ -140,7 +157,9 @@ pub fn catalog(cfg: &Config) -> Vec<Item> {
         .unwrap_or_default();
     let mut out = base;
     for item in extra {
-        if !out.iter().any(|b| b.id == item.id) && item.channel_id.as_deref() == Some(TYPH_CHANNEL_ID) {
+        if !out.iter().any(|b| b.id == item.id)
+            && item.channel_id.as_deref() == Some(TYPH_CHANNEL_ID)
+        {
             out.push(item);
         }
     }
@@ -171,7 +190,10 @@ mod tests {
     #[test]
     fn catalog_item_defaults() {
         let item: Item = serde_json::from_value(json!({ "id": "x", "title": "t" })).unwrap();
-        assert_eq!((item.author.as_str(), item.duration, item.end), ("Typh", 0.0, None));
+        assert_eq!(
+            (item.author.as_str(), item.duration, item.end),
+            ("Typh", 0.0, None)
+        );
     }
 
     #[test]
@@ -179,7 +201,11 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("mimi-cfg-{}", std::process::id()));
         std::env::set_var("MIMI_DATA_DIR", &dir);
         std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(config_path(), "\u{feff}{\"volume\": 33, \"future_key\": [1, 2]}").unwrap();
+        std::fs::write(
+            config_path(),
+            "\u{feff}{\"volume\": 33, \"future_key\": [1, 2]}",
+        )
+        .unwrap();
         let mut cfg = read_config();
         assert_eq!(cfg["volume"], 33);
         assert_eq!(cfg["lang"], "es"); // lo que falta se completa

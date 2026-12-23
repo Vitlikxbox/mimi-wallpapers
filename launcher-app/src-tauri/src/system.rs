@@ -13,11 +13,20 @@ const MUTEX_NAME: &str = "Local\\MimiWallpapersEngine";
 
 /// mimi-engine.exe рядом с программой, а при разработке — собранный в engine/target.
 pub fn engine_path() -> Option<PathBuf> {
-    let dev = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..").join("engine").join("target");
-    [app_dir(), app_dir().join("tools"), dev.join("release"), dev.join("debug")]
-        .into_iter()
-        .map(|d| d.join("mimi-engine.exe"))
-        .find(|p| p.is_file())
+    let dev = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join("..")
+        .join("engine")
+        .join("target");
+    [
+        app_dir(),
+        app_dir().join("tools"),
+        dev.join("release"),
+        dev.join("debug"),
+    ]
+    .into_iter()
+    .map(|d| d.join("mimi-engine.exe"))
+    .find(|p| p.is_file())
 }
 
 pub fn engine_running() -> bool {
@@ -47,7 +56,8 @@ pub fn start_engine() -> Result<(), String> {
 }
 
 fn startup_dir() -> PathBuf {
-    PathBuf::from(std::env::var_os("APPDATA").unwrap_or_default()).join(r"Microsoft\Windows\Start Menu\Programs\Startup")
+    PathBuf::from(std::env::var_os("APPDATA").unwrap_or_default())
+        .join(r"Microsoft\Windows\Start Menu\Programs\Startup")
 }
 
 fn ps_quote(s: &str) -> String {
@@ -71,8 +81,14 @@ pub fn set_autostart(enabled: bool) -> Result<(), String> {
         ps_quote(&exe.to_string_lossy()),
         ps_quote(&exe.parent().unwrap_or(&app_dir()).to_string_lossy())
     );
-    let out = hidden("powershell").args(["-NoProfile", "-Command", &script]).output().map_err(|e| e.to_string())?;
-    out.status.success().then_some(()).ok_or_else(|| String::from_utf8_lossy(&out.stderr).into_owned())
+    let out = hidden("powershell")
+        .args(["-NoProfile", "-Command", &script])
+        .output()
+        .map_err(|e| e.to_string())?;
+    out.status
+        .success()
+        .then_some(())
+        .ok_or_else(|| String::from_utf8_lossy(&out.stderr).into_owned())
 }
 
 const LOCK_PS: &str = r#"
@@ -93,14 +109,27 @@ pub fn set_lockscreen(image: &std::path::Path) -> Result<(), String> {
     }
     let script = LOCK_PS.replace("{path}", &ps_quote(&image.to_string_lossy()));
     let out = hidden("powershell")
-        .args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", &script])
+        .args([
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-Command",
+            &script,
+        ])
         .output()
         .map_err(|e| e.to_string())?;
     let stdout = String::from_utf8_lossy(&out.stdout);
     if stdout.contains("OK") {
         Ok(())
     } else {
-        let tail: String = format!("{stdout}{}", String::from_utf8_lossy(&out.stderr)).chars().rev().take(200).collect::<Vec<_>>().into_iter().rev().collect();
+        let tail: String = format!("{stdout}{}", String::from_utf8_lossy(&out.stderr))
+            .chars()
+            .rev()
+            .take(200)
+            .collect::<Vec<_>>()
+            .into_iter()
+            .rev()
+            .collect();
         Err(tail)
     }
 }
@@ -111,6 +140,9 @@ mod tests {
 
     #[test]
     fn single_quotes_are_doubled_for_powershell() {
-        assert_eq!(ps_quote("C:\\Users\\O'Brien\\a.png"), "C:\\Users\\O''Brien\\a.png");
+        assert_eq!(
+            ps_quote("C:\\Users\\O'Brien\\a.png"),
+            "C:\\Users\\O''Brien\\a.png"
+        );
     }
 }

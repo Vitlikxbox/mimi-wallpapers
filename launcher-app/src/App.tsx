@@ -105,7 +105,7 @@ export default function App() {
   };
 
   useEffect(() => {
-    void reload().then((s) => !s.mpv_ok && setMsg({ key: 'no_mpv' }));
+    void reload().then((s) => (!s.mpv_ok ? setMsg({ key: 'no_mpv' }) : !s.tools_ok && setMsg({ key: 'no_tools' })));
   }, [reload]);
 
   useEffect(() => {
@@ -196,12 +196,13 @@ export default function App() {
     }
   };
 
-  const run = async (fn: () => Promise<unknown>, ok?: string, after?: () => void) => {
+  const run = async (fn: () => Promise<unknown>, ok?: string, after?: () => void, vars?: (r: unknown) => Record<string, string>) => {
     try {
-      await fn();
+      const r = await fn();
       if (ok) {
-        setMsg({ key: ok });
-        toast(tr(ok));
+        const v = vars?.(r);
+        setMsg({ key: ok, vars: v });
+        toast(tr(ok, v));
       }
       after?.();
     } catch (e) {
@@ -272,9 +273,11 @@ export default function App() {
                       const added = await api.add(url);
                       await reload();
                       select(added.id);
+                      return added;
                     },
                     'added',
                     () => setUrl(''),
+                    (r) => ({ t: (r as Video).title }),
                   );
                 }}
               >
@@ -350,7 +353,7 @@ export default function App() {
                 {busy && (
                   <div className="bar"><div style={{ width: `${progress[cur.id].pct}%` }} /></div>
                 )}
-                <Button variant="default" size="lg" disabled={cur.downloaded || busy} onClick={() => void run(() => api.download(cur.id)).then(() => setMsg({ key: 'dl_video' }))}>
+                <Button variant="default" size="lg" disabled={cur.downloaded || busy || !data.tools_ok} onClick={() => void run(() => api.download(cur.id)).then(() => setMsg({ key: 'dl_video' }))}>
                   <Download className="i" /><span>{tr('btn_download')}</span>
                 </Button>
                 <Button

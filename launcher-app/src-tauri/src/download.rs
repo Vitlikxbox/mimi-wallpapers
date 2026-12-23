@@ -32,14 +32,32 @@ fn range(stage: &str) -> (f64, f64) {
 }
 
 pub fn dl_args(id: &str) -> Vec<String> {
-    let mut args: Vec<String> = ["-f", "bv*+ba/b", "-S", "res,fps,vbr", "--merge-output-format", "mkv", "--no-playlist", "--newline", "-o"]
-        .map(String::from)
-        .into();
-    args.push(video_dir().join(format!("{id}.%(ext)s")).to_string_lossy().into_owned());
+    let mut args: Vec<String> = [
+        "-f",
+        "bv*+ba/b",
+        "-S",
+        "res,fps,vbr",
+        "--merge-output-format",
+        "mkv",
+        "--no-playlist",
+        "--newline",
+        "-o",
+    ]
+    .map(String::from)
+    .into();
+    args.push(
+        video_dir()
+            .join(format!("{id}.%(ext)s"))
+            .to_string_lossy()
+            .into_owned(),
+    );
     let ffmpeg = tool("ffmpeg");
     if ffmpeg.is_absolute() {
         if let Some(dir) = ffmpeg.parent() {
-            args.extend(["--ffmpeg-location".into(), dir.to_string_lossy().into_owned()]);
+            args.extend([
+                "--ffmpeg-location".into(),
+                dir.to_string_lossy().into_owned(),
+            ]);
         }
     }
     args.push(format!("https://www.youtube.com/watch?v={id}"));
@@ -47,9 +65,25 @@ pub fn dl_args(id: &str) -> Vec<String> {
 }
 
 pub fn preview_args(src: &str, dst: &str) -> Vec<String> {
-    ["-y", "-v", "error", "-i", src, "-an", "-vf", "scale=-2:720", "-c:v", "libx264", "-preset", "veryfast", "-crf", "26", dst]
-        .map(String::from)
-        .into()
+    [
+        "-y",
+        "-v",
+        "error",
+        "-i",
+        src,
+        "-an",
+        "-vf",
+        "scale=-2:720",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "veryfast",
+        "-crf",
+        "26",
+        dst,
+    ]
+    .map(String::from)
+    .into()
 }
 
 /// Процент из строки вида «[download]  42.3% of …».
@@ -69,9 +103,14 @@ impl Tracker {
     /// Прогресс на кнопке в панели задач Windows (ITaskbarList3 через Tauri): виден и при свёрнутом окне.
     fn taskbar(&self, status: ProgressBarStatus, pct: f64) {
         if let Some(w) = self.app.get_webview_window("main") {
-            let state = ProgressBarState { status: Some(status), progress: Some(pct.round() as u64) };
+            let state = ProgressBarState {
+                status: Some(status),
+                progress: Some(pct.round() as u64),
+            };
             match w.set_progress_bar(state) {
-                Ok(()) if std::env::var_os("MIMI_TRACE").is_some() => eprintln!("taskbar ok {status:?} {pct:.0}"),
+                Ok(()) if std::env::var_os("MIMI_TRACE").is_some() => {
+                    eprintln!("taskbar ok {status:?} {pct:.0}")
+                }
                 Err(e) => eprintln!("taskbar error: {e}"),
                 Ok(()) => {}
             }
@@ -82,7 +121,16 @@ impl Tracker {
         let (lo, hi) = range(stage);
         self.best = self.best.max(lo + (hi - lo) * frac.clamp(0.0, 1.0));
         self.taskbar(ProgressBarStatus::Normal, self.best);
-        let _ = self.app.emit("download", Progress { id: self.id.clone(), stage, pct: self.best, done: false, ok: false });
+        let _ = self.app.emit(
+            "download",
+            Progress {
+                id: self.id.clone(),
+                stage,
+                pct: self.best,
+                done: false,
+                ok: false,
+            },
+        );
     }
 
     fn finish(&self, ok: bool) {
@@ -95,17 +143,31 @@ impl Tracker {
             std::thread::spawn(move || {
                 std::thread::sleep(Duration::from_secs(3)); // красная полоса на 3 с, затем сброс
                 if let Some(w) = app.get_webview_window("main") {
-                    let _ = w.set_progress_bar(ProgressBarState { status: Some(ProgressBarStatus::None), progress: None });
+                    let _ = w.set_progress_bar(ProgressBarState {
+                        status: Some(ProgressBarStatus::None),
+                        progress: None,
+                    });
                 }
             });
         }
-        let _ = self.app.emit("download", Progress { id: self.id.clone(), stage, pct: if ok { 100.0 } else { self.best }, done: true, ok });
+        let _ = self.app.emit(
+            "download",
+            Progress {
+                id: self.id.clone(),
+                stage,
+                pct: if ok { 100.0 } else { self.best },
+                done: true,
+                ok,
+            },
+        );
     }
 }
 
 /// Отрезает длинные титры без перекодирования: качество и звук не меняются.
 fn trim_credits(path: &std::path::Path, end: Option<f64>) {
-    let Some(end) = end.filter(|e| *e > 0.0) else { return };
+    let Some(end) = end.filter(|e| *e > 0.0) else {
+        return;
+    };
     let tmp = path.with_extension("trim.mkv");
     let _ = hidden(tool("ffmpeg"))
         .args(["-y", "-v", "error", "-i"])
@@ -121,11 +183,21 @@ fn trim_credits(path: &std::path::Path, end: Option<f64>) {
 }
 
 pub fn run(app: AppHandle, item: Item) {
-    let mut t = Tracker { app, id: item.id.clone(), best: 0.0 };
+    let mut t = Tracker {
+        app,
+        id: item.id.clone(),
+        best: 0.0,
+    };
     let _ = std::fs::create_dir_all(video_dir());
     t.emit("dl_video", 0.0);
-    let child = hidden(tool("yt-dlp")).args(dl_args(&item.id)).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn();
-    let Ok(mut child) = child else { return t.finish(false) };
+    let child = hidden(tool("yt-dlp"))
+        .args(dl_args(&item.id))
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn();
+    let Ok(mut child) = child else {
+        return t.finish(false);
+    };
     if let Some(err) = child.stderr.take() {
         std::thread::spawn(move || BufReader::new(err).lines().for_each(drop)); // чтобы канал не переполнился
     }
@@ -149,11 +221,18 @@ pub fn run(app: AppHandle, item: Item) {
         }
     }
     let ok = child.wait().is_ok_and(|s| s.success());
-    let Some(video) = video_path(&item.id).filter(|_| ok) else { return t.finish(false) };
+    let Some(video) = video_path(&item.id).filter(|_| ok) else {
+        return t.finish(false);
+    };
     t.emit("dl_merge", 1.0);
     trim_credits(&video, item.end);
     let preview = preview_path(&item.id);
-    let encoder = hidden(tool("ffmpeg")).args(preview_args(&video.to_string_lossy(), &preview.to_string_lossy())).spawn();
+    let encoder = hidden(tool("ffmpeg"))
+        .args(preview_args(
+            &video.to_string_lossy(),
+            &preview.to_string_lossy(),
+        ))
+        .spawn();
     if let Ok(mut encoder) = encoder {
         let mut frac = 0.05;
         while matches!(encoder.try_wait(), Ok(None)) {
@@ -171,10 +250,19 @@ mod tests {
 
     #[test]
     fn reads_percent_from_ytdlp_lines() {
-        assert_eq!(parse_percent("[download]  42.3% of   31.20MiB at    2.10MiB/s ETA 00:08"), Some(42.3));
-        assert_eq!(parse_percent("[download] 100% of 31.20MiB in 00:00:14"), Some(100.0));
+        assert_eq!(
+            parse_percent("[download]  42.3% of   31.20MiB at    2.10MiB/s ETA 00:08"),
+            Some(42.3)
+        );
+        assert_eq!(
+            parse_percent("[download] 100% of 31.20MiB in 00:00:14"),
+            Some(100.0)
+        );
         assert_eq!(parse_percent("[download] Destination: x.f401.mp4"), None);
-        assert_eq!(parse_percent("[Merger] Merging formats into \"x.mkv\""), None);
+        assert_eq!(
+            parse_percent("[Merger] Merging formats into \"x.mkv\""),
+            None
+        );
     }
 
     #[test]
@@ -190,12 +278,68 @@ mod tests {
         let args = dl_args("abc12345678");
         assert!(args.windows(2).any(|w| w == ["-S", "res,fps,vbr"]));
         assert!(args.contains(&"--no-playlist".to_string()));
-        assert_eq!(args.last().unwrap(), "https://www.youtube.com/watch?v=abc12345678");
+        assert_eq!(
+            args.last().unwrap(),
+            "https://www.youtube.com/watch?v=abc12345678"
+        );
     }
 
     #[test]
     fn preview_is_silent_720p() {
         let args = preview_args("in.mkv", "out.mp4");
         assert!(args.contains(&"-an".to_string()) && args.contains(&"scale=-2:720".to_string()));
+    }
+
+    fn duration(path: &std::path::Path) -> f64 {
+        let out = hidden(tool("ffprobe"))
+            .args([
+                "-v",
+                "error",
+                "-show_entries",
+                "format=duration",
+                "-of",
+                "csv=p=0",
+            ])
+            .arg(path)
+            .output()
+            .unwrap();
+        String::from_utf8_lossy(&out.stdout).trim().parse().unwrap()
+    }
+
+    #[test]
+    fn trim_credits_cuts_the_tail_without_reencoding() {
+        if !crate::core::tool_found("ffmpeg") || !crate::core::tool_found("ffprobe") {
+            return; // нет ffmpeg — нечего проверять
+        }
+        let dir = std::env::temp_dir().join(format!("mimi-trim-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let clip = dir.join("clip.mkv");
+        let made = hidden(tool("ffmpeg"))
+            .args([
+                "-y",
+                "-v",
+                "error",
+                "-f",
+                "lavfi",
+                "-i",
+                "testsrc=d=6:s=160x90:r=10",
+                "-c:v",
+                "libx264",
+            ])
+            .arg(&clip)
+            .status()
+            .unwrap();
+        assert!(made.success());
+        assert!((duration(&clip) - 6.0).abs() < 0.3);
+        trim_credits(&clip, Some(3.0));
+        assert!(
+            (duration(&clip) - 3.0).abs() < 0.6,
+            "got {}",
+            duration(&clip)
+        );
+        let before = std::fs::metadata(&clip).unwrap().len();
+        trim_credits(&clip, None); // sin `end` no se toca
+        assert_eq!(std::fs::metadata(&clip).unwrap().len(), before);
+        std::fs::remove_dir_all(dir).unwrap();
     }
 }
