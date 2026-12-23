@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mimi Wallpapers — maqueta del launcher</title>
+<style>
+  :root { --pink:#f78cc8; --pink-soft:#ffd1ea; --ink:#2a0f2a; --line:rgba(255,255,255,.14); --muted:#d9b3cc; --panel:rgba(22,9,30,.72); }
+  * { box-sizing:border-box; margin:0; }
+  body { height:100vh; overflow:hidden; font:14px/1.5 "Segoe UI Variable","Segoe UI",system-ui,sans-serif; color:#fff; background:#1a0f1f; }
+  #bg { position:fixed; inset:0; width:100%; height:100%; object-fit:cover; }
+  .shade { position:fixed; inset:0; background:radial-gradient(circle at 20% 0%,rgba(247,140,200,.18),transparent 55%),rgba(20,8,26,.58); }
+  .app { position:fixed; inset:0; max-width:1240px; margin:auto; padding:20px 24px 12px; display:flex; flex-direction:column; gap:14px; }
+  .i { width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .top { display:flex; align-items:center; gap:10px; }
+  .top .grow { flex:1; }
+  h1 { font-size:28px; font-weight:800; color:var(--pink-soft); letter-spacing:-.02em; line-height:1.1; }
+  .sub { color:var(--muted); font-size:12px; }
+  button { font:inherit; font-weight:600; color:inherit; cursor:pointer; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.07);
+           padding:9px 16px; display:inline-flex; align-items:center; justify-content:center; gap:8px; transition:background .2s,transform .15s,box-shadow .25s,border-color .2s,opacity .2s; }
+  button:active:not(:disabled) { transform:scale(.96); }
+  button:hover:not(:disabled) { background:rgba(255,255,255,.15); }
+  button.primary { background:var(--pink); border-color:var(--pink); color:var(--ink); }
+  button.primary:hover:not(:disabled) { background:#ffa9d8; transform:translateY(-1px); box-shadow:0 8px 24px rgba(247,140,200,.4); }
+  button:disabled { opacity:.4; cursor:default; }
+  :focus-visible { outline:2px solid var(--pink-soft); outline-offset:2px; }
+  .switch { display:inline-flex; align-items:center; gap:10px; color:var(--muted); font-size:13px; cursor:pointer; }
+  .switch input { appearance:none; width:38px; height:22px; border-radius:11px; background:var(--line); position:relative; cursor:pointer; transition:.2s; }
+  .switch input::after { content:''; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:#fff; transition:.2s; }
+  .switch input:checked { background:var(--pink); }
+  .switch input:checked::after { transform:translateX(16px); background:var(--ink); }
+  .body { flex:1; min-height:0; display:grid; grid-template-columns:1fr 340px; gap:14px; }
+  .panel { background:var(--panel); backdrop-filter:blur(22px) saturate(1.3); box-shadow:0 20px 60px rgba(0,0,0,.35); border:1px solid var(--line); border-radius:20px; padding:16px; min-height:0; }
+  .left { display:flex; flex-direction:column; gap:14px; }
+  .add { display:flex; gap:8px; }
+  input[type=text] { flex:1; min-width:0; font:inherit; color:#fff; padding:9px 14px; border-radius:12px; border:1px solid var(--line); background:rgba(0,0,0,.25); }
+  input[type=text]::placeholder { color:var(--muted); opacity:.7; }
+  .grid { flex:1; overflow:auto; padding-bottom:12px !important; display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:14px; align-content:start; padding:2px; scrollbar-color:rgba(255,255,255,.3) transparent; }
+  .card { position:relative; text-align:left; display:block; padding:8px; border-radius:16px; border:1px solid rgba(255,255,255,.16);
+          background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.05)); animation:rise .55s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i) * 70ms);
+          transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .25s,background .3s; }
+  .card:hover { transform:translateY(-5px); border-color:rgba(247,140,200,.7); box-shadow:0 16px 34px rgba(247,140,200,.22); background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.07)) !important; }
+  .card:active { transform:translateY(-2px) scale(.98); }
+  .card.sel { border-color:var(--pink); background:linear-gradient(160deg,rgba(247,140,200,.34),rgba(120,40,110,.4)) !important; box-shadow:0 0 0 1px var(--pink),0 12px 36px rgba(247,140,200,.3); }
+  .thumb { overflow:hidden; border-radius:10px; }
+  .card img { width:100%; aspect-ratio:16/9; object-fit:cover; display:block; transition:transform .6s cubic-bezier(.2,.8,.2,1); }
+  .card:hover img { transform:scale(1.08); }
+  .card b { display:block; margin:9px 2px 3px; font-size:13px; line-height:1.3; min-height:34px; }
+  .st { display:flex; gap:8px; align-items:center; margin:0 2px; font-size:11px; font-weight:500; color:#f7b3d9; flex-wrap:wrap; }
+  .st .i { width:12px; height:12px; }
+  .live { display:inline-flex; gap:4px; align-items:center; padding:1px 8px; border-radius:99px; background:var(--pink); color:var(--ink); font-weight:700; animation:glow 2.2s ease-in-out infinite; }
+  @keyframes glow { 0%,100% { box-shadow:0 0 0 0 rgba(247,140,200,.55); } 50% { box-shadow:0 0 0 6px rgba(247,140,200,0); } }
+  @keyframes rise { from { opacity:0; transform:translateY(18px) scale(.96); } }
+  @keyframes swap { from { opacity:0; transform:translateY(10px); filter:blur(4px); } }
+  .swap { animation:swap .45s cubic-bezier(.2,.8,.2,1); }
+  @keyframes pop { from { opacity:0; transform:scale(.92) translateY(10px); } }
+  @keyframes fade { from { opacity:0; } }
+  dialog[open] { animation:pop .3s cubic-bezier(.2,.8,.2,1); }
+  dialog[open]::backdrop { animation:fade .3s; }
+  .top { animation:fade .6s both; }
+  h1 { background:linear-gradient(90deg,#ffd1ea,#f78cc8,#ffd1ea); background-size:200% auto; -webkit-background-clip:text; background-clip:text; color:transparent; animation:shine 6s linear infinite; }
+  @keyframes shine { to { background-position:200% center; } }
+  .heart { position:fixed; z-index:9; pointer-events:none; color:var(--pink); font-size:18px; animation:float 1.1s ease-out forwards; }
+  @keyframes float { to { transform:translate(var(--dx),-110px) scale(1.4); opacity:0; } }
+  .right { display:flex; flex-direction:column; gap:10px; overflow:auto; scrollbar-color:rgba(255,255,255,.3) transparent; }
+  .right img { width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:14px; flex:none; box-shadow:0 10px 30px rgba(0,0,0,.35); }
+  .right h2 { font-size:18px; font-weight:800; color:var(--pink-soft); line-height:1.25; }
+  .info { color:var(--muted); font-size:12px; }
+  .right button { width:100%; padding:11px; }
+  .bar { height:10px; border-radius:5px; background:var(--line); overflow:hidden; }
+  .bar div { height:100%; width:0; background:linear-gradient(90deg,var(--pink),#ffd1ea,var(--pink)); background-size:200% 100%; animation:shine 1.2s linear infinite; transition:width .2s linear; }
+  .msg { font-size:12px; color:#ffe3f2; min-height:18px; }
+  .note { margin-top:auto; font-size:10px; color:var(--muted); opacity:.8; }
+  footer { text-align:center; font-size:11px; color:var(--muted); opacity:.8; }
+  footer a, .link { color:#ffb3dc; text-decoration:underline; background:none; border:0; padding:0; font-weight:inherit; cursor:pointer; display:inline; }
+  dialog { margin:auto; width:min(480px,92vw); color:#fff; border:1px solid var(--line); border-radius:22px; padding:24px; background:rgba(30,14,38,.96); }
+  dialog::backdrop { background:rgba(10,4,14,.6); backdrop-filter:blur(4px); }
+  dialog h3 { font-size:18px; margin-bottom:14px; }
+  dialog .row { margin-top:16px; display:flex; justify-content:flex-end; gap:8px; }
+  .seg { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .seg button.on { background:var(--pink); border-color:var(--pink); color:var(--ink); }
+  label.field { display:block; margin-top:16px; font-size:13px; color:var(--muted); }
+  input[type=range] { width:100%; accent-color:var(--pink); margin-top:6px; }
+  .check { display:flex; gap:10px; align-items:flex-start; margin-top:16px; font-size:13px; cursor:pointer; }
+  .check input { width:18px; height:18px; accent-color:var(--pink); flex:none; margin-top:2px; }
+  #frame { width:100%; aspect-ratio:16/9; border-radius:12px; background:#000; display:block; }
+  .ghost { background:rgba(255,255,255,.07); }
+  @media (max-width:900px) { .body { grid-template-columns:1fr; } .right { display:none; } }
+  @media (prefers-reduced-motion:reduce) { *, ::before, ::after { transition:none !important; animation:none !important; } }
+</style>
+
+<svg hidden>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 15V3M7 10l5 5 5-5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol>
+  <symbol id="monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></symbol>
+  <symbol id="settings" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 6.9-1z"/></symbol>
+  <symbol id="vol" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+  <symbol id="mute" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM16 9l6 6M22 9l-6 6"/></symbol>
+</svg>
+
+<video id="bg" src="../launcher_bg.mp4" autoplay loop muted playsinline></video>
+<div class="shade"></div>
+
+<div class="app">
+  <div class="top">
+    <div class="grow"><h1>Mimi Wallpapers</h1><div class="sub" id="subtitle"></div></div>
+    <label class="switch"><input type="checkbox" id="autostart" checked><span data-t="autostart"></span></label>
+    <button id="soundBtn"></button>
+    <button id="settingsBtn"><svg class="i"><use href="#settings"/></svg><span data-t="settings"></span></button>
+  </div>
+
+  <div class="body">
+    <div class="panel left">
+      <div class="add"><input type="text" id="url" data-ph="url_hint"><button class="primary" id="addBtn"><svg class="i"><use href="#plus"/></svg><span data-t="add"></span></button></div>
+      <div class="grid" id="grid"></div>
+    </div>
+    <aside class="panel right">
+      <img id="big" alt="">
+      <h2 id="selTitle"></h2>
+      <div class="info" id="selInfo"></div>
+      <div class="bar" id="barWrap" hidden><div id="bar"></div></div>
+      <button class="primary" id="dlBtn"><svg class="i"><use href="#download"/></svg><span data-t="btn_download"></span></button>
+      <button class="primary" id="applyBtn"><svg class="i"><use href="#monitor"/></svg><span data-t="btn_apply"></span></button>
+      <button class="primary" id="lockBtn"><svg class="i"><use href="#lock"/></svg><span data-t="btn_lock"></span></button>
+      <button id="delBtn"><svg class="i"><use href="#trash"/></svg><span data-t="btn_delete"></span></button>
+      <div class="msg" id="msg" aria-live="polite"></div>
+      <div class="note" data-t="note"></div>
+    </aside>
+  </div>
+  <footer>© 2026 MimiFanStudio · Mimi Wallpapers 2.0.1 · Mimi &amp; animations © Typh · <button class="link" id="legalBtn" data-t="legal_link"></button><br>Rust edition by <a href="https://github.com/NightmareFox12" target="_blank">@NightmareFox12</a></footer>
+</div>
+
+<dialog id="settingsDlg">
+  <h3 data-t="settings"></h3>
+  <label class="field"><span data-t="language"></span></label>
+  <div class="seg" id="langSeg"></div>
+  <label class="field"><span id="volLabel"></span><input type="range" id="vol" min="0" max="100"></label>
+  <label class="check"><input type="checkbox" id="everywhere"><span data-t="audio_everywhere"></span></label>
+  <div class="row" style="justify-content:space-between">
+    <button class="ghost" id="uninstallBtn"><svg class="i"><use href="#trash"/></svg><span data-t="uninstall"></span></button>
+    <button class="primary" id="saveBtn" data-t="save"></button>
+  </div>
+</dialog>
+
+<dialog id="frameDlg">
+  <h3 data-t="frame_title"></h3>
+  <video id="frame" src="media/kissme.mp4" muted preload="auto"></video>
+  <input type="range" id="seek" min="0" max="285" value="128">
+  <div class="row" style="justify-content:space-between;align-items:center"><span class="info" id="seekLabel"></span>
+    <span><button class="ghost" id="frameCancel" data-t="close"></button> <button class="primary" id="frameOk"><svg class="i"><use href="#lock"/></svg><span data-t="frame_ok"></span></button></span></div>
+</dialog>
+
+<dialog id="legalDlg">
+  <h3 data-t="legal_title"></h3>
+  <p class="info" style="font-size:13px">(TERMS.md)</p>
+  <div class="row"><button class="primary" data-close data-t="close"></button></div>
+</dialog>
+
+<script>
+const T = {"subtitle": {"ru": "живые обои с Mimi · анимации Typh", "en": "live wallpapers with Mimi · animations by Typh", "es": "fondos animados con Mimi · animaciones de Typh"}, "autostart": {"ru": "запускать с Windows", "en": "start with Windows", "es": "iniciar con Windows"}, "sound_on": {"ru": "Звук: вкл", "en": "Sound: on", "es": "Sonido: sí"}, "sound_off": {"ru": "Звук: выкл", "en": "Sound: off", "es": "Sonido: no"}, "settings": {"ru": "Настройки", "en": "Settings", "es": "Ajustes"}, "url_hint": {"ru": "Ссылка на ролик Typh с YouTube…", "en": "Link to a Typh video on YouTube…", "es": "Enlace a un video de Typh en YouTube…"}, "add": {"ru": "Добавить", "en": "Add", "es": "Añadir"}, "downloaded": {"ru": "скачано", "en": "downloaded", "es": "descargado"}, "not_downloaded": {"ru": "не скачано", "en": "not downloaded", "es": "no descargado"}, "on_wallpaper": {"ru": "на обоях", "en": "on desktop", "es": "en el escritorio"}, "sec": {"ru": "с", "en": "s", "es": "s"}, "author": {"ru": "Автор", "en": "Author", "es": "Autor"}, "file": {"ru": "Файл", "en": "File", "es": "Archivo"}, "not_yet": {"ru": "Ещё не скачано", "en": "Not downloaded yet", "es": "Aún no descargado"}, "btn_download": {"ru": "Скачать (лучшее качество)", "en": "Download (best quality)", "es": "Descargar (máxima calidad)"}, "btn_apply": {"ru": "Поставить на обои", "en": "Set as wallpaper", "es": "Poner de fondo"}, "btn_lock": {"ru": "На экран блокировки", "en": "Set on lock screen", "es": "Poner en bloqueo"}, "btn_delete": {"ru": "Удалить видео", "en": "Delete video", "es": "Borrar video"}, "note": {"ru": "Видео скачиваются только для ваших обоев. Анимации © Typh.", "en": "Videos are downloaded for your own wallpaper only. Animations © Typh.", "es": "Los videos se descargan solo para tu fondo. Animaciones © Typh."}, "legal_link": {"ru": "Авторские права и условия", "en": "Copyright & terms", "es": "Derechos y condiciones"}, "bad_link": {"ru": "Не похоже на ссылку YouTube.", "en": "This does not look like a YouTube link.", "es": "No parece un enlace de YouTube."}, "already": {"ru": "Этот ролик уже есть в каталоге.", "en": "This video is already in the catalog.", "es": "Este video ya está en el catálogo."}, "checking": {"ru": "Проверяю ролик…", "en": "Checking the video…", "es": "Comprobando el video…"}, "only_typh": {"ru": "Можно добавлять только ролики с канала Typh (@crispytyph). Этот ролик загружен каналом «{ch}».", "en": "Only videos from the Typh channel (@crispytyph) can be added. This one is from “{ch}”.", "es": "Solo se pueden añadir videos del canal de Typh (@crispytyph). Este es de «{ch}»."}, "dl_video": {"ru": "Скачиваю видео…", "en": "Downloading video…", "es": "Descargando video…"}, "dl_audio": {"ru": "Скачиваю звук…", "en": "Downloading audio…", "es": "Descargando audio…"}, "dl_merge": {"ru": "Склеиваю видео и звук…", "en": "Merging video and audio…", "es": "Uniendo video y audio…"}, "dl_preview": {"ru": "Готовлю превью…", "en": "Preparing preview…", "es": "Preparando vista previa…"}, "dl_done": {"ru": "Скачано. Можно ставить на обои.", "en": "Downloaded. Ready to set as wallpaper.", "es": "Descargado. Listo para poner de fondo."}, "applied": {"ru": "Обои установлены и крутятся по кругу.", "en": "Wallpaper set and looping.", "es": "Fondo aplicado en bucle."}, "frame_title": {"ru": "Кадр для экрана блокировки", "en": "Lock screen frame", "es": "Fotograma para el bloqueo"}, "frame_ok": {"ru": "Поставить этот кадр", "en": "Use this frame", "es": "Usar este fotograma"}, "frame_cut": {"ru": "Вырезаю кадр в полном качестве…", "en": "Extracting the frame in full quality…", "es": "Extrayendo el fotograma en calidad completa…"}, "lock_ok": {"ru": "Экран блокировки обновлён (Win + L, чтобы посмотреть).", "en": "Lock screen updated (press Win + L to see it).", "es": "Pantalla de bloqueo actualizada (Win + L para verla)."}, "delete_q": {"ru": "Удалить скачанное видео?", "en": "Delete the downloaded video?", "es": "¿Borrar el video descargado?"}, "deleted": {"ru": "Видео удалено.", "en": "Video deleted.", "es": "Video borrado."}, "of": {"ru": "из", "en": "of", "es": "de"}, "audio_everywhere": {"ru": "Звук везде: и в окнах, и во вкладках (по умолчанию — только на рабочем столе)", "en": "Sound everywhere: in windows and tabs too (default: desktop only)", "es": "Sonido en todas partes: también en ventanas y pestañas (por defecto: solo en el escritorio)"}, "language": {"ru": "Язык", "en": "Language", "es": "Idioma"}, "volume": {"ru": "Громкость обоев", "en": "Wallpaper volume", "es": "Volumen del fondo"}, "save": {"ru": "Сохранить", "en": "Save", "es": "Guardar"}, "close": {"ru": "Закрыть", "en": "Close", "es": "Cerrar"}, "uninstall": {"ru": "Удалить Mimi Wallpapers", "en": "Uninstall Mimi Wallpapers", "es": "Desinstalar Mimi Wallpapers"}, "uninstall_q": {"ru": "Удалить Mimi Wallpapers с компьютера?", "en": "Remove Mimi Wallpapers from this computer?", "es": "¿Quitar Mimi Wallpapers de este equipo?"}, "legal_title": {"ru": "Авторские права и условия использования", "en": "Copyright and terms of use", "es": "Derechos de autor y condiciones de uso"}};
+const CATALOG = [{"id": "4yCRjwSzVHg", "title": "KISS ME ANIMATION MEME", "duration": 28}, {"id": "CmiGUsOmmd0", "title": "NUMBER ANIMATION MEME", "duration": 39}, {"id": "LGHCB5VUeOU", "title": "YOU GOT CURVES ANIMATION MEME", "duration": 24}, {"id": "6AT1ElPHz3g", "title": "if i take you home", "duration": 15}, {"id": "_1js93IsEOQ", "title": "do not push", "duration": 17}];
+const $ = (s) => document.querySelector(s);
+const state = { lang: 'es', sel: CATALOG[0].id, current: CATALOG[0].id, have: new Set(CATALOG.slice(0, 4).map((v) => v.id)),
+  sound: true, volume: 60, everywhere: false, busy: false };
+const tr = (k, vars = {}) => (T[k]?.[state.lang] ?? k).replace(/\{(\w+)\}/g, (_, n) => vars[n]);
+const icon = (n) => `<svg class="i"><use href="#${n}"/></svg>`;
+const item = (id) => CATALOG.find((v) => v.id === id);
+
+let built = false;
+function buildGrid() {
+  $('#grid').innerHTML = CATALOG.map((v, i) => `<button class="card" data-id="${v.id}" style="--i:${i}"><div class="thumb"><img src="media/${v.id}.jpg" alt=""></div><b>${v.title}</b><div class="st"></div></button>`).join('');
+  built = true;
+}
+function render() {
+  document.documentElement.lang = state.lang;
+  document.querySelectorAll('[data-t]').forEach((e) => (e.textContent = tr(e.dataset.t)));
+  document.querySelectorAll('[data-ph]').forEach((e) => (e.placeholder = tr(e.dataset.ph)));
+  $('#subtitle').textContent = tr('subtitle');
+  $('#soundBtn').innerHTML = icon(state.sound ? 'vol' : 'mute') + `<span>${tr(state.sound ? 'sound_on' : 'sound_off')}</span>`;
+  if (!built) buildGrid();
+  // las tarjetas se crean una sola vez: así las transiciones de selección no se reinician
+  document.querySelectorAll('.card').forEach((c) => {
+    const v = item(c.dataset.id), have = state.have.has(v.id);
+    c.classList.toggle('sel', v.id === state.sel);
+    c.querySelector('.st').innerHTML = `${icon(have ? 'check' : 'download')}<span>${tr(have ? 'downloaded' : 'not_downloaded')} · ${v.duration} ${tr('sec')}</span>`
+      + (v.id === state.current ? `<span class="live">${icon('star')}${tr('on_wallpaper')}</span>` : '');
+  });
+  const v = item(state.sel), have = state.have.has(v.id);
+  $('#big').src = `media/${v.id}.jpg`;
+  $('#selTitle').textContent = v.title;
+  $('#selInfo').textContent = `${tr('author')}: Typh · ${v.duration} ${tr('sec')} · ${have ? `${tr('file')}: ${v.id}.mkv` : tr('not_yet')}`;
+  $('#dlBtn').disabled = have || state.busy;
+  for (const id of ['applyBtn', 'lockBtn', 'delBtn']) $('#' + id).disabled = !have || state.busy;
+  $('#volLabel').textContent = `${tr('volume')}: ${state.volume}%`;
+  $('#langSeg').innerHTML = Object.entries({ es: 'Español', en: 'English', ru: 'Русский' })
+    .map(([c, n]) => `<button class="${c === state.lang ? 'on' : ''}" data-lang="${c}">${n}</button>`).join('');
+  const t = $('#seek').value / 10;
+  $('#seekLabel').textContent = `${t.toFixed(1)} ${tr('sec')} ${tr('of')} 28 ${tr('sec')}`;
+}
+function swap() {
+  for (const sel of ['#big', '#selTitle', '#selInfo']) { const e = $(sel); e.classList.remove('swap'); void e.offsetWidth; e.classList.add('swap'); }
+}
+function hearts(el) {
+  const r = el.getBoundingClientRect();
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  for (let n = 0; n < 12; n++) {
+    const h = document.createElement('span');
+    h.className = 'heart'; h.textContent = '♥';
+    h.style.cssText = `left:${r.left + Math.random() * r.width}px;top:${r.top + r.height / 2}px;--dx:${(Math.random() - .5) * 90}px;animation-delay:${n * 40}ms`;
+    document.body.append(h); setTimeout(() => h.remove(), 1600);
+  }
+}
+const say = (key, vars) => ($('#msg').textContent = tr(key, vars));
+
+$('#grid').onclick = (e) => { const c = e.target.closest('.card'); if (c && c.dataset.id !== state.sel) { state.sel = c.dataset.id; render(); swap(); } };
+$('#soundBtn').onclick = () => { state.sound = !state.sound; render(); };
+$('#settingsBtn').onclick = () => { $('#vol').value = state.volume; $('#everywhere').checked = state.everywhere; $('#settingsDlg').showModal(); };
+$('#vol').oninput = (e) => { state.volume = +e.target.value; render(); };
+$('#everywhere').onchange = (e) => (state.everywhere = e.target.checked);
+$('#langSeg').onclick = (e) => { const b = e.target.closest('[data-lang]'); if (b) { state.lang = b.dataset.lang; render(); } };
+$('#saveBtn').onclick = () => $('#settingsDlg').close();
+$('#uninstallBtn').onclick = () => confirm(tr('uninstall_q'));
+$('#legalBtn').onclick = () => $('#legalDlg').showModal();
+document.querySelectorAll('[data-close]').forEach((b) => (b.onclick = () => b.closest('dialog').close()));
+
+$('#addBtn').onclick = () => {
+  const m = $('#url').value.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);
+  if (!m) return say('bad_link');
+  if (item(m[1])) { state.sel = m[1]; render(); swap(); return say('already'); }
+  say('checking');
+  setTimeout(() => say('only_typh', { ch: 'Other channel' }), 900); // la app real comprueba el ID del canal
+};
+
+$('#dlBtn').onclick = () => {
+  state.busy = true; render();
+  $('#barWrap').hidden = false;
+  const stages = [[0, 'dl_video'], [80, 'dl_audio'], [92, 'dl_merge'], [96, 'dl_preview']];
+  let p = 0;
+  const timer = setInterval(() => {
+    p += 1; $('#bar').style.width = p + '%';
+    say(stages.filter(([from]) => p >= from).at(-1)[1]);
+    if (p >= 100) { clearInterval(timer); state.busy = false; state.have.add(state.sel); $('#barWrap').hidden = true; $('#bar').style.width = 0; render(); say('dl_done'); }
+  }, 50);
+};
+$('#applyBtn').onclick = () => { state.current = state.sel; render(); say('applied'); hearts($('#applyBtn')); };
+$('#delBtn').onclick = () => { if (confirm(tr('delete_q'))) { state.have.delete(state.sel); if (state.current === state.sel) state.current = null; render(); say('deleted'); } };
+$('#lockBtn').onclick = () => { $('#frameDlg').showModal(); $('#frame').currentTime = $('#seek').value / 10; render(); };
+$('#seek').oninput = () => { $('#frame').currentTime = $('#seek').value / 10; render(); };
+$('#frameCancel').onclick = () => $('#frameDlg').close();
+$('#frameOk').onclick = () => { $('#frameDlg').close(); say('frame_cut'); setTimeout(() => say('lock_ok'), 1200); };
+
+render();
+</script>
+</html>
