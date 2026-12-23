@@ -7,11 +7,16 @@
   :root { --pink:#f78cc8; --pink-soft:#ffd1ea; --ink:#2a0f2a; --line:rgba(255,255,255,.14); --muted:#d9b3cc; --panel:rgba(22,9,30,.72); }
   * { box-sizing:border-box; margin:0; }
   body { height:100vh; overflow:hidden; font:14px/1.5 "Segoe UI Variable","Segoe UI",system-ui,sans-serif; color:#fff; background:#1a0f1f; }
-  #bg { position:fixed; inset:0; width:100%; height:100%; object-fit:cover; }
+  #bgbox { position:fixed; inset:0; overflow:hidden; }
+  .bgl { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:center/cover; animation:bgin 1.2s ease both; }
+  .bgl.img { animation:bgin 1.2s ease both, kb 20s ease-in-out infinite alternate; }
+  .bgl.out { opacity:0; transition:opacity 1.2s ease; }
+  @keyframes bgin { from { opacity:0; } }
+  @keyframes kb { from { transform:scale(1.04); } to { transform:scale(1.2) translate(-2%,-1.5%); } }
   .shade { position:fixed; inset:0; background:radial-gradient(circle at 20% 0%,rgba(247,140,200,.18),transparent 55%),rgba(20,8,26,.58); }
-  .app { position:fixed; inset:0; padding:22px clamp(20px,2.6vw,48px) 12px; display:flex; flex-direction:column; gap:14px; }
+  .app { position:fixed; inset:0; padding:18px clamp(10px,.9vw,18px) 10px; display:flex; flex-direction:column; gap:14px; }
   .i { width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-  .top { display:flex; align-items:center; gap:10px; }
+  .top { display:flex; align-items:center; gap:10px; padding:0 8px; }
   .top .grow { flex:1; }
   h1 { font-size:28px; font-weight:800; color:var(--pink-soft); letter-spacing:-.02em; line-height:1.1; }
   .sub { color:var(--muted); font-size:12px; }
@@ -28,13 +33,32 @@
   .switch input::after { content:''; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:#fff; transition:.2s; }
   .switch input:checked { background:var(--pink); }
   .switch input:checked::after { transform:translateX(16px); background:var(--ink); }
-  .body { flex:1; min-height:0; display:grid; grid-template-columns:1fr clamp(340px,24vw,440px); gap:18px; }
+  .body { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) clamp(320px,20vw,400px); gap:14px; }
   .panel { background:var(--panel); backdrop-filter:blur(22px) saturate(1.3); box-shadow:0 20px 60px rgba(0,0,0,.35); border:1px solid var(--line); border-radius:20px; padding:16px; min-height:0; }
   .left { display:flex; flex-direction:column; gap:14px; }
-  .add { display:flex; gap:8px; }
+  .tools { display:flex; gap:12px; flex-wrap:wrap; }
+  .add { flex:1 1 380px; display:flex; gap:8px; }
+  .find { position:relative; flex:0 1 300px; min-width:200px; }
+  .find input[type=text] { width:100%; padding-left:42px; padding-right:72px; }
+  .find .s { position:absolute; left:13px; top:50%; transform:translateY(-50%); color:var(--muted); pointer-events:none; }
+  .find kbd { position:absolute; right:10px; top:50%; transform:translateY(-50%); font:600 10px/1 inherit; padding:4px 6px; border-radius:6px; border:1px solid var(--line); color:var(--muted); pointer-events:none; transition:opacity .2s; }
+  .find input:not(:placeholder-shown) ~ kbd { opacity:0; }
+  .find .clear { position:absolute; right:6px; top:50%; transform:translateY(-50%) scale(.8); width:28px; height:28px; padding:0; border-radius:50%; border:0; opacity:0; pointer-events:none; }
+  .find input:not(:placeholder-shown) ~ .clear { opacity:1; transform:translateY(-50%); pointer-events:auto; }
+  .cols { display:flex; align-items:center; gap:4px; padding:4px; border:1px solid var(--line); border-radius:12px; background:rgba(0,0,0,.25); }
+  .cols > .i { margin:0 6px 0 8px; color:var(--muted); }
+  .cols button { padding:5px 12px; min-width:34px; border:0; border-radius:8px; background:none; }
+  .cols button.on { background:var(--pink); color:var(--ink); }
+  .card[hidden] { display:none; }
+  .grid.dealing-grid { overflow:visible; }
+  .card.dealing { position:relative; z-index:3; }
+  .card.dealing .in { box-shadow:0 26px 46px rgba(0,0,0,.55); }
+  .empty { flex:1; display:grid; place-content:center; justify-items:center; gap:10px; color:var(--muted); text-align:center; animation:fade .4s; }
+  .empty .i { width:44px; height:44px; opacity:.6; }
+  .empty[hidden] { display:none; }
   input[type=text] { flex:1; min-width:0; font:inherit; color:#fff; padding:9px 14px; border-radius:12px; border:1px solid var(--line); background:rgba(0,0,0,.25); }
   input[type=text]::placeholder { color:var(--muted); opacity:.7; }
-  .grid { flex:1; overflow:auto; padding-bottom:12px !important; display:grid; grid-template-columns:repeat(auto-fill,minmax(clamp(210px,14vw,280px),1fr)); gap:16px; align-content:start; padding:2px; scrollbar-color:rgba(255,255,255,.3) transparent; }
+  .grid { flex:1; overflow:auto; padding-bottom:12px !important; display:grid; grid-template-columns:repeat(var(--cols,4),minmax(0,1fr)); gap:16px; align-content:start; padding:2px; scrollbar-color:rgba(255,255,255,.3) transparent; }
   .card { display:block; width:100%; padding:0; border:0; background:none; text-align:left; border-radius:16px;
           animation:rise .6s cubic-bezier(.2,.8,.2,1) backwards; animation-delay:calc(var(--i) * 70ms); }
   .card, .card:hover:not(:disabled), .card:active:not(:disabled) { background:none; transform:none; box-shadow:none; }
@@ -109,20 +133,22 @@
 </style>
 
 <svg hidden>
-  <symbol id="download" viewBox="0 0 24 24"><path d="M12 15V3M7 10l5 5 5-5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol>
-  <symbol id="monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
-  <symbol id="lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
-  <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></symbol>
-  <symbol id="settings" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
-  <symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
-  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
-  <symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
-  <symbol id="star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 6.9-1z"/></symbol>
-  <symbol id="vol" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
-  <symbol id="mute" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM16 9l6 6M22 9l-6 6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3M7 10l5 5 5-5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-layout" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 6.9-1z"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM16 9l6 6M22 9l-6 6"/></symbol>
 </svg>
 
-<video id="bg" src="../launcher_bg.mp4" autoplay loop muted playsinline></video>
+<div id="bgbox"></div>
 <div class="shade"></div>
 
 <div id="toasts" aria-live="polite"></div>
@@ -132,23 +158,29 @@
     <div class="grow"><h1>Mimi Wallpapers</h1><div class="sub" id="subtitle"></div></div>
     <label class="switch"><input type="checkbox" id="autostart" checked><span data-t="autostart"></span></label>
     <button id="soundBtn"></button>
-    <button id="settingsBtn"><svg class="i"><use href="#settings"/></svg><span data-t="settings"></span></button>
+    <button id="settingsBtn"><svg class="i"><use href="#i-settings"/></svg><span data-t="settings"></span></button>
   </div>
 
   <div class="body">
     <div class="panel left">
-      <div class="add"><input type="text" id="url" data-ph="url_hint"><button class="primary" id="addBtn"><svg class="i"><use href="#plus"/></svg><span data-t="add"></span></button></div>
+      <div class="tools">
+        <div class="add"><input type="text" id="url" data-ph="url_hint"><button class="primary" id="addBtn"><svg class="i"><use href="#i-plus"/></svg><span data-t="add"></span></button></div>
+        <div class="find"><svg class="i s"><use href="#i-search"/></svg><input type="text" id="search" data-ph="search" data-label="search" placeholder=" " autocomplete="off"><kbd>Ctrl K</kbd>
+          <button class="clear" id="clear" data-label="clear_search" tabindex="-1"><svg class="i"><use href="#i-x"/></svg></button></div>
+        <div class="cols" role="group" data-label="columns"><svg class="i"><use href="#i-layout"/></svg><button data-cols="3">3</button><button data-cols="4">4</button><button data-cols="5">5</button></div>
+      </div>
       <div class="grid" id="grid"></div>
+      <div class="empty" id="empty" hidden><svg class="i"><use href="#i-search"/></svg><span id="emptyText"></span></div>
     </div>
     <aside class="panel right">
       <img id="big" alt="">
       <h2 id="selTitle"></h2>
       <div class="info" id="selInfo"></div>
       <div class="bar" id="barWrap" hidden><div id="bar"></div></div>
-      <button class="primary" id="dlBtn"><svg class="i"><use href="#download"/></svg><span data-t="btn_download"></span></button>
-      <button class="primary" id="applyBtn"><svg class="i"><use href="#monitor"/></svg><span data-t="btn_apply"></span></button>
-      <button class="primary" id="lockBtn"><svg class="i"><use href="#lock"/></svg><span data-t="btn_lock"></span></button>
-      <button id="delBtn"><svg class="i"><use href="#trash"/></svg><span data-t="btn_delete"></span></button>
+      <button class="primary" id="dlBtn"><svg class="i"><use href="#i-download"/></svg><span data-t="btn_download"></span></button>
+      <button class="primary" id="applyBtn"><svg class="i"><use href="#i-monitor"/></svg><span data-t="btn_apply"></span></button>
+      <button class="primary" id="lockBtn"><svg class="i"><use href="#i-lock"/></svg><span data-t="btn_lock"></span></button>
+      <button id="delBtn"><svg class="i"><use href="#i-trash"/></svg><span data-t="btn_delete"></span></button>
       <div class="msg" id="msg" aria-live="polite"></div>
       <div class="note" data-t="note"></div>
     </aside>
@@ -157,44 +189,81 @@
 </div>
 
 <dialog id="settingsDlg">
-  <button class="x" data-close data-label="close"><svg class="i"><use href="#x"/></svg></button>
+  <button class="x" data-close data-label="close"><svg class="i"><use href="#i-x"/></svg></button>
   <h3 data-t="settings"></h3>
   <label class="field"><span data-t="language"></span></label>
   <div class="seg" id="langSeg"></div>
   <label class="field"><span id="volLabel"></span><input type="range" id="vol" min="0" max="100"></label>
   <label class="check"><input type="checkbox" id="everywhere"><span data-t="audio_everywhere"></span></label>
   <div class="row" style="justify-content:space-between">
-    <button class="ghost" id="uninstallBtn"><svg class="i"><use href="#trash"/></svg><span data-t="uninstall"></span></button>
+    <button class="ghost" id="uninstallBtn"><svg class="i"><use href="#i-trash"/></svg><span data-t="uninstall"></span></button>
     <button class="primary" id="saveBtn" data-t="save"></button>
   </div>
 </dialog>
 
 <dialog id="frameDlg">
-  <button class="x" data-close data-label="close"><svg class="i"><use href="#x"/></svg></button>
+  <button class="x" data-close data-label="close"><svg class="i"><use href="#i-x"/></svg></button>
   <h3 data-t="frame_title"></h3>
   <video id="frame" src="media/kissme.mp4" muted preload="auto"></video>
   <input type="range" id="seek" min="0" max="285" value="128">
   <div class="row" style="justify-content:space-between;align-items:center"><span class="info" id="seekLabel"></span>
-    <span><button class="ghost" id="frameCancel" data-t="close"></button> <button class="primary" id="frameOk"><svg class="i"><use href="#lock"/></svg><span data-t="frame_ok"></span></button></span></div>
+    <span><button class="ghost" id="frameCancel" data-t="close"></button> <button class="primary" id="frameOk"><svg class="i"><use href="#i-lock"/></svg><span data-t="frame_ok"></span></button></span></div>
 </dialog>
 
 <dialog id="legalDlg">
-  <button class="x" data-close data-label="close"><svg class="i"><use href="#x"/></svg></button>
+  <button class="x" data-close data-label="close"><svg class="i"><use href="#i-x"/></svg></button>
   <h3 data-t="legal_title"></h3>
   <p class="info" style="font-size:13px">(TERMS.md)</p>
   <div class="row"><button class="primary" data-close data-t="close"></button></div>
 </dialog>
 
 <script>
-const T = {"subtitle": {"ru": "живые обои с Mimi · анимации Typh", "en": "live wallpapers with Mimi · animations by Typh", "es": "fondos animados con Mimi · animaciones de Typh"}, "autostart": {"ru": "запускать с Windows", "en": "start with Windows", "es": "iniciar con Windows"}, "sound_on": {"ru": "Звук: вкл", "en": "Sound: on", "es": "Sonido: sí"}, "sound_off": {"ru": "Звук: выкл", "en": "Sound: off", "es": "Sonido: no"}, "settings": {"ru": "Настройки", "en": "Settings", "es": "Ajustes"}, "url_hint": {"ru": "Ссылка на ролик Typh с YouTube…", "en": "Link to a Typh video on YouTube…", "es": "Enlace a un video de Typh en YouTube…"}, "add": {"ru": "Добавить", "en": "Add", "es": "Añadir"}, "downloaded": {"ru": "скачано", "en": "downloaded", "es": "descargado"}, "not_downloaded": {"ru": "не скачано", "en": "not downloaded", "es": "no descargado"}, "on_wallpaper": {"ru": "на обоях", "en": "on desktop", "es": "en el escritorio"}, "sec": {"ru": "с", "en": "s", "es": "s"}, "author": {"ru": "Автор", "en": "Author", "es": "Autor"}, "file": {"ru": "Файл", "en": "File", "es": "Archivo"}, "not_yet": {"ru": "Ещё не скачано", "en": "Not downloaded yet", "es": "Aún no descargado"}, "btn_download": {"ru": "Скачать (лучшее качество)", "en": "Download (best quality)", "es": "Descargar (máxima calidad)"}, "btn_apply": {"ru": "Поставить на обои", "en": "Set as wallpaper", "es": "Poner de fondo"}, "btn_lock": {"ru": "На экран блокировки", "en": "Set on lock screen", "es": "Poner en bloqueo"}, "btn_delete": {"ru": "Удалить видео", "en": "Delete video", "es": "Borrar video"}, "note": {"ru": "Видео скачиваются только для ваших обоев. Анимации © Typh.", "en": "Videos are downloaded for your own wallpaper only. Animations © Typh.", "es": "Los videos se descargan solo para tu fondo. Animaciones © Typh."}, "legal_link": {"ru": "Авторские права и условия", "en": "Copyright & terms", "es": "Derechos y condiciones"}, "bad_link": {"ru": "Не похоже на ссылку YouTube.", "en": "This does not look like a YouTube link.", "es": "No parece un enlace de YouTube."}, "already": {"ru": "Этот ролик уже есть в каталоге.", "en": "This video is already in the catalog.", "es": "Este video ya está en el catálogo."}, "checking": {"ru": "Проверяю ролик…", "en": "Checking the video…", "es": "Comprobando el video…"}, "only_typh": {"ru": "Можно добавлять только ролики с канала Typh (@crispytyph). Этот ролик загружен каналом «{ch}».", "en": "Only videos from the Typh channel (@crispytyph) can be added. This one is from “{ch}”.", "es": "Solo se pueden añadir videos del canal de Typh (@crispytyph). Este es de «{ch}»."}, "dl_video": {"ru": "Скачиваю видео…", "en": "Downloading video…", "es": "Descargando video…"}, "dl_audio": {"ru": "Скачиваю звук…", "en": "Downloading audio…", "es": "Descargando audio…"}, "dl_merge": {"ru": "Склеиваю видео и звук…", "en": "Merging video and audio…", "es": "Uniendo video y audio…"}, "dl_preview": {"ru": "Готовлю превью…", "en": "Preparing preview…", "es": "Preparando vista previa…"}, "dl_done": {"ru": "Скачано. Можно ставить на обои.", "en": "Downloaded. Ready to set as wallpaper.", "es": "Descargado. Listo para poner de fondo."}, "applied": {"ru": "Обои установлены и крутятся по кругу.", "en": "Wallpaper set and looping.", "es": "Fondo aplicado en bucle."}, "frame_title": {"ru": "Кадр для экрана блокировки", "en": "Lock screen frame", "es": "Fotograma para el bloqueo"}, "frame_ok": {"ru": "Поставить этот кадр", "en": "Use this frame", "es": "Usar este fotograma"}, "frame_cut": {"ru": "Вырезаю кадр в полном качестве…", "en": "Extracting the frame in full quality…", "es": "Extrayendo el fotograma en calidad completa…"}, "lock_ok": {"ru": "Экран блокировки обновлён (Win + L, чтобы посмотреть).", "en": "Lock screen updated (press Win + L to see it).", "es": "Pantalla de bloqueo actualizada (Win + L para verla)."}, "delete_q": {"ru": "Удалить скачанное видео?", "en": "Delete the downloaded video?", "es": "¿Borrar el video descargado?"}, "deleted": {"ru": "Видео удалено.", "en": "Video deleted.", "es": "Video borrado."}, "of": {"ru": "из", "en": "of", "es": "de"}, "audio_everywhere": {"ru": "Звук везде: и в окнах, и во вкладках (по умолчанию — только на рабочем столе)", "en": "Sound everywhere: in windows and tabs too (default: desktop only)", "es": "Sonido en todas partes: también en ventanas y pestañas (por defecto: solo en el escritorio)"}, "language": {"ru": "Язык", "en": "Language", "es": "Idioma"}, "volume": {"ru": "Громкость обоев", "en": "Wallpaper volume", "es": "Volumen del fondo"}, "save": {"ru": "Сохранить", "en": "Save", "es": "Guardar"}, "close": {"ru": "Закрыть", "en": "Close", "es": "Cerrar"}, "uninstall": {"ru": "Удалить Mimi Wallpapers", "en": "Uninstall Mimi Wallpapers", "es": "Desinstalar Mimi Wallpapers"}, "uninstall_q": {"ru": "Удалить Mimi Wallpapers с компьютера?", "en": "Remove Mimi Wallpapers from this computer?", "es": "¿Quitar Mimi Wallpapers de este equipo?"}, "legal_title": {"ru": "Авторские права и условия использования", "en": "Copyright and terms of use", "es": "Derechos de autor y condiciones de uso"}, "saved": {"es": "Ajustes guardados", "en": "Settings saved", "ru": "Настройки сохранены"}};
+const T = {"subtitle": {"ru": "живые обои с Mimi · анимации Typh", "en": "live wallpapers with Mimi · animations by Typh", "es": "fondos animados con Mimi · animaciones de Typh"}, "autostart": {"ru": "запускать с Windows", "en": "start with Windows", "es": "iniciar con Windows"}, "sound_on": {"ru": "Звук: вкл", "en": "Sound: on", "es": "Sonido: sí"}, "sound_off": {"ru": "Звук: выкл", "en": "Sound: off", "es": "Sonido: no"}, "settings": {"ru": "Настройки", "en": "Settings", "es": "Ajustes"}, "url_hint": {"ru": "Ссылка на ролик Typh с YouTube…", "en": "Link to a Typh video on YouTube…", "es": "Enlace a un video de Typh en YouTube…"}, "add": {"ru": "Добавить", "en": "Add", "es": "Añadir"}, "downloaded": {"ru": "скачано", "en": "downloaded", "es": "descargado"}, "not_downloaded": {"ru": "не скачано", "en": "not downloaded", "es": "no descargado"}, "on_wallpaper": {"ru": "на обоях", "en": "on desktop", "es": "en el escritorio"}, "sec": {"ru": "с", "en": "s", "es": "s"}, "author": {"ru": "Автор", "en": "Author", "es": "Autor"}, "file": {"ru": "Файл", "en": "File", "es": "Archivo"}, "not_yet": {"ru": "Ещё не скачано", "en": "Not downloaded yet", "es": "Aún no descargado"}, "btn_download": {"ru": "Скачать (лучшее качество)", "en": "Download (best quality)", "es": "Descargar (máxima calidad)"}, "btn_apply": {"ru": "Поставить на обои", "en": "Set as wallpaper", "es": "Poner de fondo"}, "btn_lock": {"ru": "На экран блокировки", "en": "Set on lock screen", "es": "Poner en bloqueo"}, "btn_delete": {"ru": "Удалить видео", "en": "Delete video", "es": "Borrar video"}, "note": {"ru": "Видео скачиваются только для ваших обоев. Анимации © Typh.", "en": "Videos are downloaded for your own wallpaper only. Animations © Typh.", "es": "Los videos se descargan solo para tu fondo. Animaciones © Typh."}, "legal_link": {"ru": "Авторские права и условия", "en": "Copyright & terms", "es": "Derechos y condiciones"}, "bad_link": {"ru": "Не похоже на ссылку YouTube.", "en": "This does not look like a YouTube link.", "es": "No parece un enlace de YouTube."}, "already": {"ru": "Этот ролик уже есть в каталоге.", "en": "This video is already in the catalog.", "es": "Este video ya está en el catálogo."}, "checking": {"ru": "Проверяю ролик…", "en": "Checking the video…", "es": "Comprobando el video…"}, "only_typh": {"ru": "Можно добавлять только ролики с канала Typh (@crispytyph). Этот ролик загружен каналом «{ch}».", "en": "Only videos from the Typh channel (@crispytyph) can be added. This one is from “{ch}”.", "es": "Solo se pueden añadir videos del canal de Typh (@crispytyph). Este es de «{ch}»."}, "dl_video": {"ru": "Скачиваю видео…", "en": "Downloading video…", "es": "Descargando video…"}, "dl_audio": {"ru": "Скачиваю звук…", "en": "Downloading audio…", "es": "Descargando audio…"}, "dl_merge": {"ru": "Склеиваю видео и звук…", "en": "Merging video and audio…", "es": "Uniendo video y audio…"}, "dl_preview": {"ru": "Готовлю превью…", "en": "Preparing preview…", "es": "Preparando vista previa…"}, "dl_done": {"ru": "Скачано. Можно ставить на обои.", "en": "Downloaded. Ready to set as wallpaper.", "es": "Descargado. Listo para poner de fondo."}, "applied": {"ru": "Обои установлены и крутятся по кругу.", "en": "Wallpaper set and looping.", "es": "Fondo aplicado en bucle."}, "frame_title": {"ru": "Кадр для экрана блокировки", "en": "Lock screen frame", "es": "Fotograma para el bloqueo"}, "frame_ok": {"ru": "Поставить этот кадр", "en": "Use this frame", "es": "Usar este fotograma"}, "frame_cut": {"ru": "Вырезаю кадр в полном качестве…", "en": "Extracting the frame in full quality…", "es": "Extrayendo el fotograma en calidad completa…"}, "lock_ok": {"ru": "Экран блокировки обновлён (Win + L, чтобы посмотреть).", "en": "Lock screen updated (press Win + L to see it).", "es": "Pantalla de bloqueo actualizada (Win + L para verla)."}, "delete_q": {"ru": "Удалить скачанное видео?", "en": "Delete the downloaded video?", "es": "¿Borrar el video descargado?"}, "deleted": {"ru": "Видео удалено.", "en": "Video deleted.", "es": "Video borrado."}, "of": {"ru": "из", "en": "of", "es": "de"}, "audio_everywhere": {"ru": "Звук везде: и в окнах, и во вкладках (по умолчанию — только на рабочем столе)", "en": "Sound everywhere: in windows and tabs too (default: desktop only)", "es": "Sonido en todas partes: también en ventanas y pestañas (por defecto: solo en el escritorio)"}, "language": {"ru": "Язык", "en": "Language", "es": "Idioma"}, "volume": {"ru": "Громкость обоев", "en": "Wallpaper volume", "es": "Volumen del fondo"}, "save": {"ru": "Сохранить", "en": "Save", "es": "Guardar"}, "close": {"ru": "Закрыть", "en": "Close", "es": "Cerrar"}, "uninstall": {"ru": "Удалить Mimi Wallpapers", "en": "Uninstall Mimi Wallpapers", "es": "Desinstalar Mimi Wallpapers"}, "uninstall_q": {"ru": "Удалить Mimi Wallpapers с компьютера?", "en": "Remove Mimi Wallpapers from this computer?", "es": "¿Quitar Mimi Wallpapers de este equipo?"}, "legal_title": {"ru": "Авторские права и условия использования", "en": "Copyright and terms of use", "es": "Derechos de autor y condiciones de uso"}, "saved": {"es": "Ajustes guardados", "en": "Settings saved", "ru": "Настройки сохранены"}, "search": {"es": "Buscar video…", "en": "Search videos…", "ru": "Поиск роликов…"}, "no_results": {"es": "Sin resultados para «{q}»", "en": "No results for “{q}”", "ru": "Ничего не найдено по запросу «{q}»"}, "columns": {"es": "Columnas", "en": "Columns", "ru": "Колонки"}, "clear_search": {"es": "Borrar búsqueda", "en": "Clear search", "ru": "Очистить поиск"}};
 const CATALOG = [{"id": "4yCRjwSzVHg", "title": "KISS ME ANIMATION MEME", "duration": 28}, {"id": "CmiGUsOmmd0", "title": "NUMBER ANIMATION MEME", "duration": 39}, {"id": "LGHCB5VUeOU", "title": "YOU GOT CURVES ANIMATION MEME", "duration": 24}, {"id": "6AT1ElPHz3g", "title": "if i take you home", "duration": 15}, {"id": "_1js93IsEOQ", "title": "do not push", "duration": 17}];
 const $ = (s) => document.querySelector(s);
-const state = { lang: 'es', sel: CATALOG[0].id, current: CATALOG[0].id, have: new Set(CATALOG.slice(0, 4).map((v) => v.id)),
+const state = { cols: +localStorage.getItem('cols') || 4, lang: 'es', sel: CATALOG[0].id, current: CATALOG[0].id, have: new Set(CATALOG.slice(0, 4).map((v) => v.id)),
   sound: true, volume: 60, everywhere: false, busy: false };
 const tr = (k, vars = {}) => (T[k]?.[state.lang] ?? k).replace(/\{(\w+)\}/g, (_, n) => vars[n]);
-const icon = (n) => `<svg class="i"><use href="#${n}"/></svg>`;
+const icon = (n) => `<svg class="i"><use href="#i-${n}"/></svg>`;
 const item = (id) => CATALOG.find((v) => v.id === id);
 
+const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function filter() { // oculta lo que no coincide y repite la entrada escalonada de las tarjetas visibles
+  const raw = $('#search').value.trim(), q = norm(raw);
+  let n = 0;
+  document.querySelectorAll('.card').forEach((c) => {
+    const show = !q || norm(item(c.dataset.id).title).includes(q);
+    c.hidden = !show;
+    if (show) { c.style.setProperty('--i', n++); c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; }
+  });
+  $('#empty').hidden = n > 0;
+  $('#emptyText').textContent = tr('no_results', { q: raw });
+}
+function setCols(n) {
+  state.cols = n; localStorage.setItem('cols', n);
+  document.documentElement.style.setProperty('--cols', n);
+  document.querySelectorAll('[data-cols]').forEach((b) => b.classList.toggle('on', +b.dataset.cols === n));
+}
+// Fondo de la ventana = el video que tienes puesto en el escritorio (con fundido cruzado al cambiar).
+// En la app real es el *_preview.mp4 que ya se genera al descargar; sin fondo puesto, el clip por defecto de Mimi.
+// En la maqueta solo hay clip de KISS ME; para los demás se usa su miniatura con zoom lento.
+let bgKey;
+function updateBg() {
+  const key = state.current ?? 'default';
+  if (key === bgKey) return;
+  bgKey = key;
+  const box = $('#bgbox'), old = [...box.children];
+  let el;
+  if (key === 'default' || key === CATALOG[0].id) {
+    el = Object.assign(document.createElement('video'), { src: '../launcher_bg.mp4', autoplay: true, loop: true, muted: true, playsInline: true });
+    el.className = 'bgl';
+  } else {
+    el = document.createElement('div');
+    el.className = 'bgl img'; el.style.backgroundImage = `url(media/${key}.jpg)`;
+  }
+  box.append(el);
+  old.forEach((o) => { o.classList.add('out'); setTimeout(() => o.remove(), 1300); });
+}
 let built = false;
 function buildGrid() {
   $('#grid').innerHTML = CATALOG.map((v, i) => `<button class="card" data-id="${v.id}" style="--i:${i}"><div class="in"><div class="thumb"><img src="media/${v.id}.jpg" alt=""></div><b>${v.title}</b><div class="st"></div></div></button>`).join('');
@@ -207,6 +276,7 @@ function render() {
   document.querySelectorAll('[data-ph]').forEach((e) => (e.placeholder = tr(e.dataset.ph)));
   $('#subtitle').textContent = tr('subtitle');
   $('#soundBtn').innerHTML = icon(state.sound ? 'vol' : 'mute') + `<span>${tr(state.sound ? 'sound_on' : 'sound_off')}</span>`;
+  setCols(state.cols);
   if (!built) buildGrid();
   // las tarjetas se crean una sola vez: así las transiciones de selección no se reinician
   document.querySelectorAll('.card').forEach((c) => {
@@ -221,9 +291,11 @@ function render() {
   $('#selInfo').textContent = `${tr('author')}: Typh · ${v.duration} ${tr('sec')} · ${have ? `${tr('file')}: ${v.id}.mkv` : tr('not_yet')}`;
   $('#dlBtn').disabled = have || state.busy;
   for (const id of ['applyBtn', 'lockBtn', 'delBtn']) $('#' + id).disabled = !have || state.busy;
+  $('#emptyText').textContent = tr('no_results', { q: $('#search').value.trim() });
   $('#volLabel').textContent = `${tr('volume')}: ${state.volume}%`;
   $('#langSeg').innerHTML = Object.entries({ es: 'Español', en: 'English', ru: 'Русский' })
     .map(([c, n]) => `<button class="${c === state.lang ? 'on' : ''}" data-lang="${c}">${n}</button>`).join('');
+  updateBg();
   const t = $('#seek').value / 10;
   $('#seekLabel').textContent = `${t.toFixed(1)} ${tr('sec')} ${tr('of')} 28 ${tr('sec')}`;
 }
@@ -250,6 +322,40 @@ function toast(key, vars) {
   setTimeout(() => el.classList.add('out'), 3000);
   setTimeout(() => el.remove(), 3400);
 }
+let noise;
+function tick(when) { // roce de carta programado en el reloj del audio (no depende de timers ni de la animación)
+  noise ??= (() => {
+    const len = audio.sampleRate * .05, buf = audio.createBuffer(1, len, audio.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    return buf;
+  })();
+  const src = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+  src.buffer = noise; f.type = 'bandpass'; f.frequency.value = 1800 + Math.random() * 1200; g.gain.value = .12;
+  src.connect(f); f.connect(g); g.connect(audio.destination); src.start(when);
+}
+function deal(from) { // reparte las tarjetas como cartas: salen del botón pulsado y caen en su sitio
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const cards = [...document.querySelectorAll('.card')].filter((c) => !c.hidden);
+  if (state.sound) { audio ??= new AudioContext(); audio.resume(); } // se crea en el clic, antes de empezar a repartir
+  const grid = $('#grid');
+  grid.scrollTop = 0;
+  grid.classList.add('dealing-grid'); // sin recorte mientras vuelan
+  const o = from.getBoundingClientRect(), px = o.left + o.width / 2, py = o.top + o.height / 2, step = Math.min(70, 650 / cards.length);
+  cards.forEach((c, i) => {
+    c.style.animation = 'none';
+    const r = c.getBoundingClientRect(), rot = Math.random() * 34 - 17, delay = i * step;
+    const dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height / 2);
+    c.classList.add('dealing');
+    c.animate([
+      { transform: `translate(${dx}px,${dy}px) rotate(${rot}deg) scale(.55)`, opacity: 0 },
+      { opacity: 1, offset: .15 },
+      { transform: `translate(0,0) rotate(${-rot * .12}deg) scale(1.04)`, offset: .78 },
+      { transform: 'none', opacity: 1 },
+    ], { duration: 720, delay, easing: 'cubic-bezier(.25,.8,.3,1)', fill: 'backwards' }).onfinish = () => c.classList.remove('dealing');
+    if (state.sound) tick(audio.currentTime + (delay + 560) / 1000); // cae a los 560 ms de su salida
+  });
+  setTimeout(() => grid.classList.remove('dealing-grid'), (cards.length - 1) * step + 800);
+}
 function swap() {
   for (const sel of ['#big', '#selTitle', '#selInfo']) { const e = $(sel); e.classList.remove('swap'); void e.offsetWidth; e.classList.add('swap'); }
 }
@@ -265,6 +371,10 @@ function hearts(el) {
 }
 const say = (key, vars) => ($('#msg').textContent = tr(key, vars));
 
+$('#search').oninput = filter;
+$('#clear').onclick = () => { $('#search').value = ''; filter(); $('#search').focus(); };
+document.querySelectorAll('[data-cols]').forEach((b) => (b.onclick = () => { setCols(+b.dataset.cols); deal(b); }));
+addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('#search').focus(); } });
 $('#grid').onclick = (e) => { const c = e.target.closest('.card'); if (c && c.dataset.id !== state.sel) { state.sel = c.dataset.id; render(); swap(); } };
 $('#soundBtn').onclick = () => { state.sound = !state.sound; render(); };
 $('#settingsBtn').onclick = () => { $('#vol').value = state.volume; $('#everywhere').checked = state.everywhere; $('#settingsDlg').showModal(); };
