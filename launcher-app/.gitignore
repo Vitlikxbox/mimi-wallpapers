@@ -1,0 +1,5 @@
+node_modules/
+dist/
+public/media/
+src-tauri/target/
+src-tauri/gen/
