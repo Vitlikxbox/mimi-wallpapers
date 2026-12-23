@@ -69,7 +69,12 @@ impl Tracker {
     /// Прогресс на кнопке в панели задач Windows (ITaskbarList3 через Tauri): виден и при свёрнутом окне.
     fn taskbar(&self, status: ProgressBarStatus, pct: f64) {
         if let Some(w) = self.app.get_webview_window("main") {
-            let _ = w.set_progress_bar(ProgressBarState { status: Some(status), progress: Some(pct.round() as u64) });
+            let state = ProgressBarState { status: Some(status), progress: Some(pct.round() as u64) };
+            match w.set_progress_bar(state) {
+                Ok(()) if std::env::var_os("MIMI_TRACE").is_some() => eprintln!("taskbar ok {status:?} {pct:.0}"),
+                Err(e) => eprintln!("taskbar error: {e}"),
+                Ok(()) => {}
+            }
         }
     }
 
